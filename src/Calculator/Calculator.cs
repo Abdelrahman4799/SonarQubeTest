@@ -1,14 +1,14 @@
 namespace Calculator;
 
-public class Calculator
+public static class Calculator
 {
-    public int Add(int a, int b) => a + b;
+    public static int Add(int a, int b) => a + b;
 
-    public int Subtract(int a, int b) => a - b;
+    public static int Subtract(int a, int b) => a - b;
 
-    public int Multiply(int a, int b) => a * b;
+    public static int Multiply(int a, int b) => a * b;
 
-    public double Divide(int a, int b)
+    public static double Divide(int a, int b)
     {
         if (b == 0)
         {
@@ -19,5 +19,5 @@ public class Calculator
     }
 
     // Intentionally left without tests so coverage is below 100%.
-    public bool IsEven(int number) => number % 2 == 0;
+    public static bool IsEven(int number) => number % 2 == 0;
 }

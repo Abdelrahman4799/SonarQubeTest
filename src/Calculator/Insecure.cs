@@ -1,18 +1,29 @@
 using System.Security.Cryptography;
+using System.Text;
 
 namespace Calculator;
 
-// Deliberately insecure code to see SonarQube's security findings. Do not merge.
+// Was deliberately insecure; now fixed to clear SonarQube's security findings.
 public static class Insecure
 {
-    // Security Hotspot: hardcoded credential
-    private const string Password = "admin123";
+    // Fix for S2068: the secret comes from the environment, not from source code.
+    public static bool CheckPassword(string input)
+    {
+        var expected = Environment.GetEnvironmentVariable("APP_PASSWORD");
+        if (string.IsNullOrEmpty(expected))
+        {
+            return false;
+        }
 
-    public static bool CheckPassword(string input) => input == Password;
+        // Constant-time comparison, so timing doesn't leak how much of the input matched.
+        return CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(input),
+            Encoding.UTF8.GetBytes(expected));
+    }
 
-    // Security Hotspot: weak hashing algorithm
-    public static byte[] Hash(byte[] data) => MD5.HashData(data);
+    // Fix for S4790: SHA-256 instead of MD5.
+    public static byte[] Hash(byte[] data) => SHA256.HashData(data);
 
-    // Security Hotspot: insecure random generator for security use
-    public static int Token() => new Random().Next();
+    // Fix for S2245: cryptographically secure random number generator.
+    public static int Token() => RandomNumberGenerator.GetInt32(int.MaxValue);
 }

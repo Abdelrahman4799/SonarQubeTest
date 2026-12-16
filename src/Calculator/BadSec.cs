@@ -4,16 +4,9 @@ namespace Calculator;
 
 public static class BadSecurity
 {
-    // S5547: DES is a weak, broken cipher
-    public static SymmetricAlgorithm CreateCipher() => DES.Create();
+    // Fix for S5547: AES instead of the broken DES cipher.
+    public static SymmetricAlgorithm CreateCipher() => Aes.Create();
 
-    // S4830: accepts ANY SSL certificate, which allows man-in-the-middle attacks
-    public static HttpClient CreateClient()
-    {
-        var handler = new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback = (_, _, _, _) => true
-        };
-        return new HttpClient(handler);
-    }
+    // Fix for S4830: default certificate validation, so invalid or fake certificates are rejected.
+    public static HttpClient CreateClient() => new();
 }
